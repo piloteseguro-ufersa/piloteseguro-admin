@@ -1,0 +1,29 @@
+{
+  "files": ["README.md"],
+  "imageSize": 100,
+  "commit": false,
+  "commitType": "docs",
+  "commitConvention": "angular",
+  "contributors": [
+    {
+      "login": "mtullyoc",
+      "name": "Marcos Tullyo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/17722915?v=4",
+      "profile": "https://github.com/mtullyoc",
+      "contributions": ["code", "doc", "design"]
+    },
+    {
+      "login": "felipeduarte27",
+      "name": "felipeduarte27",
+      "avatar_url": "https://avatars.githubusercontent.com/u/18605733?v=4",
+      "profile": "https://github.com/felipeduarte27",
+      "contributions": ["code", "doc", "design"]
+    }
+  ],
+  "contributorsPerLine": 7,
+  "skipCi": true,
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "projectName": "ufersa-digital-full",
+  "projectOwner": "ufersa"
+}

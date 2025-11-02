@@ -1,0 +1,61 @@
+/*
+  Warnings:
+
+  - The `birthDate` column on the `Person` table would be dropped and recreated. This will lead to data loss if there is data in the column.
+
+*/
+-- AlterTable
+ALTER TABLE "Choice" ALTER COLUMN "text" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Content" ALTER COLUMN "title" SET DATA TYPE TEXT,
+ALTER COLUMN "description" SET DATA TYPE TEXT,
+ALTER COLUMN "url" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Course" ALTER COLUMN "name" SET DATA TYPE TEXT,
+ALTER COLUMN "description" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Module" ALTER COLUMN "description" SET DATA TYPE TEXT,
+ALTER COLUMN "iconUrl" SET DATA TYPE TEXT,
+ALTER COLUMN "title" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Person" ALTER COLUMN "name" SET DATA TYPE TEXT,
+ALTER COLUMN "cpf" SET DATA TYPE TEXT,
+ALTER COLUMN "telephone" SET DATA TYPE TEXT,
+ALTER COLUMN "cnh" SET DATA TYPE TEXT,
+ALTER COLUMN "cnhUrl" SET DATA TYPE TEXT,
+ALTER COLUMN "addressComplement" SET DATA TYPE TEXT,
+ALTER COLUMN "addressProofUrl" SET DATA TYPE TEXT,
+ALTER COLUMN "district" SET DATA TYPE TEXT,
+ALTER COLUMN "gender" SET DATA TYPE TEXT,
+ALTER COLUMN "street" SET DATA TYPE TEXT,
+DROP COLUMN "birthDate",
+ADD COLUMN     "birthDate" TIMESTAMP(3),
+ALTER COLUMN "zipCode" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Question" ALTER COLUMN "content" SET DATA TYPE TEXT,
+ALTER COLUMN "imageUrl" SET DATA TYPE TEXT,
+ALTER COLUMN "question" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Questionnaire" ALTER COLUMN "title" SET DATA TYPE TEXT,
+ALTER COLUMN "description" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Token" ALTER COLUMN "token" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "Topic" ALTER COLUMN "title" SET DATA TYPE TEXT,
+ALTER COLUMN "description" SET DATA TYPE TEXT,
+ALTER COLUMN "thumbnailUrl" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "User" ALTER COLUMN "email" SET DATA TYPE TEXT,
+ALTER COLUMN "profileImgUrl" SET DATA TYPE TEXT;
+
+-- AlterTable
+ALTER TABLE "ValidationLog" ALTER COLUMN "message" SET DATA TYPE TEXT;
