@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Person" ALTER COLUMN "cnh" SET DEFAULT '',
+ALTER COLUMN "address" SET DEFAULT '';

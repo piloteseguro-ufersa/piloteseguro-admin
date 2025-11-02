@@ -1,0 +1,549 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Person {
+  id        String    @id @default(cuid())
+  name      String
+  cpf       String?
+  telephone String?
+  cnh       String?   @default("")
+  cnhUrl    String?
+  birthDate DateTime?
+  gender    String?
+  accident  Boolean?
+
+  zipCode           String?
+  street            String?
+  addressNumber     Int?
+  addressComplement String?
+  district          String?
+  addressProofUrl   String?
+
+  cityId String?
+  city   City?   @relation(fields: [cityId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  stateId String?
+  state   State?  @relation(fields: [stateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  user User?
+}
+
+model User {
+  id            String  @id @default(cuid())
+  email         String  @unique
+  password      String  @db.VarChar(180)
+  profileImgUrl String?
+
+  status   UserStatus @default(PENDING)
+  verified Boolean    @default(false)
+
+  roleId String
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  personId String @unique
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  deviceId String? @unique
+
+  answers                    Answer[]
+  tokens                     Token[]
+  progress                   Progress[]
+  validators                 ValidationLog[]             @relation("validator")
+  users                      ValidationLog[]             @relation("user")
+  depractedScores            DeprecatedScore[]
+  codes                      Code[]
+  certificates               Certificate[]
+  enrollments                Enrollment[]
+  likes                      Like[]
+  Comment                    Comment[]
+  sharedTopics               SharedTopic[]
+  createdScoreTypes          ScoreType[]                 @relation("scoreCreatedBy")
+  updatedScoreTypes          ScoreType[]                 @relation("scoreUpdatedBy")
+  userScores                 UserScore[]
+  seasonAwards               SeasonAward[]
+  seasonResultFronze         SeasonResultFrozen[]
+  seasonResultMotoboysFrozen SeasonResultMotoboyFrozen[]
+}
+
+enum UserStatus {
+  PENDING
+  HOMOLOGATION_PENDING
+  HOMOLOGATION_REPROVED
+  VERIFIED
+}
+
+model Role {
+  id   String @id @default(cuid())
+  name String
+  code String @unique @default("user")
+
+  users User[]
+}
+
+model Course {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  startDate   DateTime  @default(now())
+  endDate     DateTime?
+  active      Boolean
+
+  questionsPerModule Int @default(0)
+  questionMaxPoint   Int @default(0)
+  optionsPerQuestion Int @default(0)
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  modules Module[]
+  seasons Season[]
+}
+
+model Module {
+  id          String  @id @default(cuid())
+  title       String
+  description String?
+  order       Int
+  iconUrl     String?
+  status      Boolean @default(true)
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  topics     Topic[]
+  questions  Question[]
+  userScores UserScore[]
+}
+
+enum TopicStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Topic {
+  id           String      @id @default(cuid())
+  title        String
+  description  String?
+  order        Int
+  thumbnailUrl String?
+  status       TopicStatus @default(DRAFT)
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  moduleId String
+  module   Module @relation(fields: [moduleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  contents     Content[]
+  progress     Progress[]
+  likes        Like[]
+  comments     Comment[]
+  sharedTopics SharedTopic[]
+  userScores   UserScore[]
+}
+
+enum MediaType {
+  TEXT
+  IMAGE
+  VIDEO
+  ANIMATION
+  AUDIO
+}
+
+model Content {
+  id          String    @id @default(cuid())
+  title       String?
+  description String?
+  mediaType   MediaType @default(TEXT)
+  content     String?   @db.Text
+  url         String?
+  order       Int
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Question {
+  id   String @id @default(cuid())
+  code String @unique @default("")
+
+  title    String
+  imageUrl String?
+  content  String?
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  moduleId String
+  module   Module @relation(fields: [moduleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  choices          Choice[]
+  deprecatedScores DeprecatedScore[]
+}
+
+model Choice {
+  id        String  @id @default(cuid())
+  text      String
+  isCorrect Boolean
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  answers Answer[]
+}
+
+model Answer {
+  id String @id @default(cuid())
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  choiceId String
+  choice   Choice @relation(fields: [choiceId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model DeprecatedScore {
+  id String @id @default(cuid())
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  score Int @default(0)
+}
+
+model Progress {
+  id String @id @default(cuid())
+
+  startedAt DateTime? @default(now())
+  endedAt   DateTime?
+
+  finished Boolean @default(false)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Token {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  token   String
+  revoked Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model State {
+  id           String @id
+  name         String
+  abbreviation String
+
+  cities City[]
+  people Person[]
+}
+
+model City {
+  id   String @id
+  name String
+
+  stateId String
+  state   State  @relation(fields: [stateId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  people        Person[]
+  vacancies     Vacancy[]
+  enrollments   Enrollment[]
+  seasonResults SeasonResultFrozen[]
+}
+
+model ValidationLog {
+  id String @id @default(cuid())
+
+  validatorId String
+  validator   User   @relation(fields: [validatorId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "validator")
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, name: "user")
+
+  message String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Code {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  code    String
+  revoked Boolean
+
+  createdAt DateTime @default(now())
+  expireAt  DateTime
+}
+
+model Certificate {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  certificateUrl String
+  createdAt      DateTime @default(now())
+  validationCode String   @default(cuid())
+}
+
+model Enrollment {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  cityId String
+  city   City   @relation(fields: [cityId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  noticeId String
+  notice   Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  code String
+
+  createdAt DateTime @default(now())
+}
+
+model Notice {
+  id String @id @default(cuid())
+
+  title     String   @default("")
+  noticeUrl String
+  startAt   DateTime
+  active    Boolean
+
+  enrollments Enrollment[]
+  vacancies   Vacancy[]
+
+  createdAt DateTime @default(now())
+}
+
+model Vacancy {
+  id String @id @default(cuid())
+
+  vacancies Int
+
+  cityId String
+  city   City   @relation(fields: [cityId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  noticeId String
+  notice   Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model Like {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  topicId String?
+  topic   Topic?  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  likeType LikeType @default(LIKE)
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+enum LikeType {
+  LIKE
+  DISLIKE
+}
+
+model Comment {
+  id String @id @default(cuid())
+
+  comment String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  parentId String? // ID do comentário pai (opcional)
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade, onUpdate: NoAction) // Relacionamento para o comentário pai
+  replies  Comment[] @relation("CommentReplies") // Lista de respostas ao comentário
+
+  createdAt DateTime? @default(now())
+  updatedAt DateTime? @updatedAt
+
+  likes Like[]
+}
+
+model SharedTopic {
+  id String @id @default(cuid())
+
+  topicId String
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  sharedAt DateTime @default(now())
+
+  @@unique([userId, topicId])
+}
+
+model ScoreType {
+  id    Int    @id @unique @default(autoincrement())
+  name  String
+  score Float
+
+  createdAt   DateTime? @default(now())
+  createdById String?
+  createdBy   User?     @relation(name: "scoreCreatedBy", fields: [createdById], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  updatedAt   DateTime? @updatedAt
+  updatedById String?
+  updatedBy   User?     @relation(name: "scoreUpdatedBy", fields: [updatedById], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  userScores UserScore[]
+  challenges Challenge[]
+}
+
+model UserScore {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  scoreTypeId Int
+  scoreType   ScoreType @relation(fields: [scoreTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  topicId String?
+  topic   Topic?  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  moduleId String?
+  module   Module? @relation(fields: [moduleId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  challengeId String?
+  challenge   Challenge? @relation(fields: [challengeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+}
+
+model Season {
+  id       String @id @default(cuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  startDate           DateTime
+  endDate             DateTime
+  seasonAwards        SeasonAward[]
+  seasonResultsFrozen SeasonResultFrozen[]
+}
+
+model DriverUserLevel {
+  id     Int    @id @default(autoincrement())
+  name   String
+  points Int
+}
+
+model WeeklyChallenge {
+  id      String   @id @default(cuid())
+  startAt DateTime
+  endAt   DateTime
+
+  challenges Challenge[]
+}
+
+model Challenge {
+  id   String @id @default(cuid())
+  link String
+
+  weeklyChallengeId String
+  weeklyChallenge   WeeklyChallenge @relation(fields: [weeklyChallengeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  scoreTypeId Int
+  scoreType   ScoreType @relation(fields: [scoreTypeId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  userScores UserScore[]
+}
+
+model SeasonAward {
+  id      String  @id @default(cuid())
+  confirm Boolean @default(false)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  seasonId String
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model SeasonResultFrozen {
+  id String @id @default(cuid())
+
+  seasonId String
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  cityId String?
+  city   City?   @relation(fields: [cityId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  createdByUserId String?
+  createdBy       User?    @relation(fields: [createdByUserId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  createdAt       DateTime @default(now())
+
+  seasonResultsMotoboysFrozen SeasonResultMotoboyFrozen[]
+}
+
+model SeasonResultMotoboyFrozen {
+  id String @id @default(cuid())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  score    Float
+  position Int
+
+  seasonResultFrozenId String
+  seasonResultFrozen   SeasonResultFrozen @relation(fields: [seasonResultFrozenId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  createdAt DateTime @default(now())
+}
